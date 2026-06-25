@@ -1,0 +1,432 @@
+openapi: 3.1.0
+info:
+  title: SWE CTF Challenge Container Runtime API
+  version: 0.1.0
+  description: |
+    API contract for a single SWE CTF challenge container. This contract only covers
+    in-container runtime logging, audit query, submission evaluation, and control.
+    It does not cover OSS download, GZCTF platform log export, or local merge jobs.
+servers:
+  - url: http://localhost:8080
+security: []
+components:
+  securitySchemes:
+    AuditBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: AUDIT_API_TOKEN
+  schemas:
+    RuntimeInfo:
+      type: object
+      required: [challenge_id, heartbeat_seconds, server_time_utc]
+      properties:
+        challenge_id:
+          type: string
+          example: CHAL-Q23
+        display_title:
+          type: string
+          example: 第 23 题
+        heartbeat_seconds:
+          type: integer
+          example: 30
+        server_time_utc:
+          type: string
+          format: date-time
+    PageOpenedRequest:
+      type: object
+      properties:
+        client_time:
+          type: string
+          format: date-time
+        user_agent:
+          type: string
+    PageOpenedResponse:
+      type: object
+      required: [session_id, challenge_id, page_opened_at, heartbeat_seconds]
+      properties:
+        session_id:
+          type: string
+        challenge_id:
+          type: string
+        page_opened_at:
+          type: string
+          format: date-time
+        heartbeat_seconds:
+          type: integer
+    HeartbeatRequest:
+      type: object
+      required: [session_id]
+      properties:
+        session_id:
+          type: string
+        client_time:
+          type: string
+          format: date-time
+        page_visible:
+          type: boolean
+    HeartbeatResponse:
+      type: object
+      required: [session_id, page_last_seen_at, solve_duration_seconds]
+      properties:
+        session_id:
+          type: string
+        page_last_seen_at:
+          type: string
+          format: date-time
+        solve_duration_seconds:
+          type: number
+    Submission:
+      type: object
+      required: [challenge_id, diff]
+      properties:
+        challenge_id:
+          type: string
+          example: CHAL-Q23
+        diff:
+          type: string
+          example: "diff --git a/example.py b/example.py\n..."
+    SubmitResponse:
+      type: object
+      required: [job_id, passed, challenge_id, submitted_challenge_id, elapsed_seconds]
+      properties:
+        job_id:
+          type: string
+        passed:
+          type: boolean
+        challenge_id:
+          type: string
+        submitted_challenge_id:
+          type: string
+        elapsed_seconds:
+          type: number
+        eval_started_at:
+          type: string
+          format: date-time
+        eval_finished_at:
+          type: string
+          format: date-time
+        flag:
+          type: string
+          nullable: true
+        failed_step:
+          type: string
+          nullable: true
+        log_tail:
+          type: string
+          nullable: true
+    AuditEvent:
+      type: object
+      required: [event_id, event_type, recorded_at, challenge_id]
+      properties:
+        event_id:
+          type: string
+        event_type:
+          type: string
+          enum:
+            - page_opened
+            - heartbeat
+            - submission_received
+            - evaluation_started
+            - evaluation_finished
+            - container_closed
+            - workspace_reset
+            - cancel_requested
+        recorded_at:
+          type: string
+          format: date-time
+        session_id:
+          type: string
+          nullable: true
+        challenge_id:
+          type: string
+        submitted_challenge_id:
+          type: string
+          nullable: true
+        submission:
+          $ref: "#/components/schemas/Submission"
+        page_opened_at:
+          type: string
+          format: date-time
+          nullable: true
+        page_last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        eval_started_at:
+          type: string
+          format: date-time
+          nullable: true
+        eval_finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        eval_duration_seconds:
+          type: number
+          nullable: true
+        solve_duration_seconds:
+          type: number
+          nullable: true
+        passed:
+          type: boolean
+          nullable: true
+        flag:
+          type: string
+          nullable: true
+        failed_step:
+          type: string
+          nullable: true
+        log_tail:
+          type: string
+          nullable: true
+    EventPage:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEvent"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    Summary:
+      type: object
+      required: [challenge_id, sessions, submissions, passed, failed]
+      properties:
+        challenge_id:
+          type: string
+        sessions:
+          type: integer
+        submissions:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          type: integer
+        last_event_at:
+          type: string
+          format: date-time
+          nullable: true
+        container_started_at:
+          type: string
+          format: date-time
+          nullable: true
+paths:
+  /healthz:
+    get:
+      summary: Health check without flag disclosure.
+      responses:
+        "200":
+          description: OK
+  /api/runtime/info:
+    get:
+      summary: Return public runtime metadata for the player frontend.
+      responses:
+        "200":
+          description: Runtime metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeInfo"
+  /api/audit/page-opened:
+    post:
+      summary: Record that a browser opened the challenge page.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageOpenedRequest"
+      responses:
+        "200":
+          description: Session created or reused.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageOpenedResponse"
+  /api/audit/heartbeat:
+    post:
+      summary: Record the latest observable browser activity for solve duration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatRequest"
+      responses:
+        "200":
+          description: Heartbeat accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResponse"
+  /api/submit:
+    post:
+      summary: Submit a challenge_id + diff payload for in-container evaluation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Submission"
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Evaluation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitResponse"
+  /api/admin/audit/events:
+    get:
+      summary: Query raw container audit events.
+      security:
+        - AuditBearer: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: event_type
+          in: query
+          schema:
+            type: string
+        - name: session_id
+          in: query
+          schema:
+            type: string
+        - name: challenge_id
+          in: query
+          schema:
+            type: string
+        - name: passed
+          in: query
+          schema:
+            type: boolean
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: until
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Event page.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+  /api/admin/audit/submissions:
+    get:
+      summary: Query submission/evaluation records for later team-answer matching.
+      security:
+        - AuditBearer: []
+      responses:
+        "200":
+          description: Submission events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+  /api/admin/audit/sessions:
+    get:
+      summary: Query page sessions and solve durations.
+      security:
+        - AuditBearer: []
+      responses:
+        "200":
+          description: Session records.
+  /api/admin/audit/export:
+    get:
+      summary: Export audit records as JSONL or JSON.
+      security:
+        - AuditBearer: []
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [jsonl, json]
+            default: jsonl
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: until
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Audit export.
+  /api/admin/audit/summary:
+    get:
+      summary: Return aggregate container audit status for dashboards.
+      security:
+        - AuditBearer: []
+      responses:
+        "200":
+          description: Summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+  /api/admin/control/close:
+    post:
+      summary: Record that the container is closing.
+      security:
+        - AuditBearer: []
+      responses:
+        "200":
+          description: Close marker accepted.
+  /api/admin/control/reset-workspace:
+    post:
+      summary: Reset the workspace to the challenge base commit.
+      security:
+        - AuditBearer: []
+      responses:
+        "200":
+          description: Workspace reset.
+  /api/admin/control/evaluation/cancel:
+    post:
+      summary: Request cancellation of a running evaluation job.
+      security:
+        - AuditBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [job_id]
+              properties:
+                job_id:
+                  type: string
+      responses:
+        "200":
+          description: Cancellation requested.

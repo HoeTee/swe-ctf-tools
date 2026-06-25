@@ -267,3 +267,36 @@ entry-template/
 ```
 
 构建时会按当前题目的 `challenge_id` 和 `n` 刷新 `static/problem.json`，避免复用模板时显示成旧题号。
+
+## 容器运行时 API
+
+题目容器后续用于页面会话、提交、评测日志、审计查询和控制行为的 API 设计见：
+
+```text
+docs/container-runtime-api.md
+docs/container-runtime-api.openapi.yaml
+```
+
+当前设计只覆盖容器内 API，不包含 OSS 下载、本地日志落盘、GZCTF 平台日志导出或跨日志合并流程。
+
+新构建的镜像默认启动：
+
+```text
+/opt/self-eval/self_eval_fastapi_app.py
+```
+
+容器内 API 使用同一个 8080 端口。管理/审计接口需要设置：
+
+```text
+AUDIT_API_TOKEN
+```
+
+可选环境变量：
+
+```text
+AUDIT_LOG_DIR=/opt/self-eval/audit
+AUDIT_HEARTBEAT_SECONDS=30
+AUDIT_MAX_LOG_LINES=1000
+```
+
+选手页面会自动调用 `/api/audit/page-opened` 和 `/api/audit/heartbeat`，提交时调用 `/api/submit`。

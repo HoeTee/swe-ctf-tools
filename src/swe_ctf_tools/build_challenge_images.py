@@ -171,20 +171,35 @@ class BuildTarget:
         full = f"cd {shlex.quote(cwd)} && {command}" if cwd else command
         return ssh(self.host, full, check=check)
 
-    def run_args(self, args: list[str], cwd: str | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
+    def run_args(
+        self,
+        args: list[str],
+        cwd: str | None = None,
+        check: bool = False,
+        stream: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
         if self.mode == "local":
-            proc = subprocess.run(
-                args,
-                cwd=cwd,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-            )
+            if stream:
+                proc = subprocess.run(args, cwd=cwd, text=True)
+            else:
+                proc = subprocess.run(
+                    args,
+                    cwd=cwd,
+                    text=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                )
             if check and proc.returncode != 0:
-                raise RuntimeError(f"command failed: {' '.join(args)}\n{proc.stdout}")
+                output = "" if stream else f"\n{proc.stdout}"
+                raise RuntimeError(f"command failed: {' '.join(args)}{output}")
             return proc
         command = " ".join(shlex.quote(x) for x in args)
         full = f"cd {shlex.quote(cwd)} && {command}" if cwd else command
+        if stream:
+            proc = subprocess.run(["ssh", *SSH_OPTIONS, self.host, full], text=True)
+            if check and proc.returncode != 0:
+                raise RuntimeError(f"command failed: ssh {self.host} {full}")
+            return proc
         return ssh(self.host, full, check=check)
 
     def docker_login(self, username: str, password: str) -> None:
@@ -376,6 +391,7 @@ def sync_entry_template(target: BuildTarget, challenge_dir: str, mode: str, dry_
     required = [
         "Dockerfile",
         "self_eval_app.py",
+        "self_eval_fastapi_app.py",
         "static/index.html",
         "static/app.js",
         "static/style.css",
@@ -416,6 +432,8 @@ def sync_entry_template(target: BuildTarget, challenge_dir: str, mode: str, dry_
             shutil.copy2(ASSET_ENTRY / "Dockerfile", root / "Dockerfile")
         if mode == "always" or not (root / "self_eval_app.py").exists():
             shutil.copy2(ASSET_ENTRY / "self_eval_app.py", root / "self_eval_app.py")
+        if mode == "always" or not (root / "self_eval_fastapi_app.py").exists():
+            shutil.copy2(ASSET_ENTRY / "self_eval_fastapi_app.py", root / "self_eval_fastapi_app.py")
         static_target = root / "static"
         if mode == "always" and static_target.exists():
             shutil.rmtree(static_target)
@@ -432,6 +450,7 @@ def sync_entry_template(target: BuildTarget, challenge_dir: str, mode: str, dry_
         ssh(target.host, f"rm -rf {shlex.quote(remote_tmp)} && mkdir -p {shlex.quote(remote_tmp)}", check=True)
         scp_dir_to_remote(ASSET_ENTRY / "Dockerfile", target.host, remote_tmp + "/Dockerfile")
         scp_dir_to_remote(ASSET_ENTRY / "self_eval_app.py", target.host, remote_tmp + "/self_eval_app.py")
+        scp_dir_to_remote(ASSET_ENTRY / "self_eval_fastapi_app.py", target.host, remote_tmp + "/self_eval_fastapi_app.py")
         scp_dir_to_remote(ASSET_ENTRY / "static", target.host, remote_tmp + "/static")
         copy_flag = "-f" if mode == "always" else "-n"
         static_command = (
@@ -443,6 +462,7 @@ def sync_entry_template(target: BuildTarget, challenge_dir: str, mode: str, dry_
             target.host,
             f"cp {copy_flag} {shlex.quote(remote_tmp)}/Dockerfile {shlex.quote(challenge_dir)}/Dockerfile; "
             f"cp {copy_flag} {shlex.quote(remote_tmp)}/self_eval_app.py {shlex.quote(challenge_dir)}/self_eval_app.py; "
+            f"cp {copy_flag} {shlex.quote(remote_tmp)}/self_eval_fastapi_app.py {shlex.quote(challenge_dir)}/self_eval_fastapi_app.py; "
             f"{static_command}"
             f"mkdir -p {shlex.quote(challenge_dir)}/static; "
             f"cp -rn {shlex.quote(remote_tmp)}/static/. {shlex.quote(challenge_dir)}/static/; "
@@ -564,7 +584,7 @@ def run_cli(default_config: Path = DEFAULT_CONFIG) -> int:
         print(f"== build {challenge_id} -> {image} ==")
         print(build_cmd)
         if not args.dry_run:
-            print(target.run_args(build_parts, cwd=challenge_dir, check=True).stdout)
+            target.run_args(build_parts, cwd=challenge_dir, check=True, stream=True)
 
         if verify_cfg.get("inspect_image", True):
             inspect_parts = ["docker", "image", "inspect", image]
@@ -587,7 +607,7 @@ def run_cli(default_config: Path = DEFAULT_CONFIG) -> int:
             )
             print(f"== push {image} ==")
             if not args.dry_run:
-                print(target.run_args(push_parts, check=True).stdout)
+                target.run_args(push_parts, check=True, stream=True)
                 pushed = True
 
         manifest.append(

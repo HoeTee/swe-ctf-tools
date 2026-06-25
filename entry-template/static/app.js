@@ -1,6 +1,10 @@
 const CLOSED_MESSAGE = '容器已关闭，无法继续评测。请关闭当前页面，并返回 CTF 平台重新启动容器。';
 const CLOSED_STATUS_CODES = new Set([404, 502, 503, 504]);
 
+let auditSessionId = null;
+let heartbeatTimer = null;
+let heartbeatSeconds = 30;
+
 function escapeHTML(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -31,6 +35,54 @@ async function loadProblemMeta() {
   const response = await fetch('/static/problem.json', { cache: 'no-store' });
   const data = await response.json();
   setPageTitle(data.display_title || titleFromChallengeId(data.challenge_id));
+}
+
+async function readResponseJson(response) {
+  const text = await response.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { passed: false, error: `HTTP ${response.status}`, message: text.slice(0, 1000) };
+  }
+}
+
+async function postJson(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+    cache: 'no-store',
+  });
+  if (!response.ok) return null;
+  return readResponseJson(response);
+}
+
+async function startAuditSession() {
+  const data = await postJson('/api/audit/page-opened', {
+    client_time: new Date().toISOString(),
+    user_agent: navigator.userAgent,
+  });
+  if (!data || !data.session_id) return;
+  auditSessionId = data.session_id;
+  heartbeatSeconds = Number(data.heartbeat_seconds || heartbeatSeconds) || 30;
+  scheduleHeartbeat();
+}
+
+function scheduleHeartbeat() {
+  if (!auditSessionId) return;
+  if (heartbeatTimer) window.clearInterval(heartbeatTimer);
+  heartbeatTimer = window.setInterval(sendHeartbeat, Math.max(5, heartbeatSeconds) * 1000);
+  sendHeartbeat();
+}
+
+async function sendHeartbeat() {
+  if (!auditSessionId) return;
+  await postJson('/api/audit/heartbeat', {
+    session_id: auditSessionId,
+    client_time: new Date().toISOString(),
+    page_visible: !document.hidden,
+  });
 }
 
 function resetResultForRun() {
@@ -87,16 +139,6 @@ function showResult(data) {
   }
 }
 
-async function readResponseJson(response) {
-  const text = await response.text();
-  if (!text) return {};
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { passed: false, error: `HTTP ${response.status}`, message: text.slice(0, 1000) };
-  }
-}
-
 const fileInput = document.getElementById('submission-file');
 fileInput.addEventListener('change', (event) => {
   const fileName = event.target.files[0]?.name || '仅支持 JSON 文件';
@@ -125,7 +167,9 @@ document.getElementById('submit-form').addEventListener('submit', async (event) 
   resetResultForRun();
   setBusy(true);
   try {
-    const response = await fetch('/submit', { method: 'POST', body: formData });
+    const headers = {};
+    if (auditSessionId) headers['X-Audit-Session'] = auditSessionId;
+    const response = await fetch('/api/submit', { method: 'POST', body: formData, headers });
     if (CLOSED_STATUS_CODES.has(response.status)) {
       showClosedResult();
       return;
@@ -143,6 +187,22 @@ document.getElementById('submit-form').addEventListener('submit', async (event) 
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  sendHeartbeat();
+});
+
+window.addEventListener('pagehide', () => {
+  if (!auditSessionId || !navigator.sendBeacon) return;
+  const payload = JSON.stringify({
+    session_id: auditSessionId,
+    client_time: new Date().toISOString(),
+    page_visible: false,
+  });
+  navigator.sendBeacon('/api/audit/heartbeat', new Blob([payload], { type: 'application/json' }));
+});
+
 loadProblemMeta().catch(() => {
   setPageTitle('第 1 题');
 });
+
+startAuditSession().catch(() => {});
