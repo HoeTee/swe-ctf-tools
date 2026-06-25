@@ -1,0 +1,10 @@
+{
+  "challenge_id": "CHAL-Q03",
+  "description": "Intersection 应当在处理重复参数时移除重复项，并保持与无重复参数相同的行为。\n\n```python\n>>> Intersection({1},{1},{x})\nEmptySet()\n>>> Intersection({1},{x})\n{1}\n```\n\n期望结果应为 `Piecewise(({1}, Eq(x, 1)), (S.EmptySet, True))`，或者保持 unevaluated。\n\n当参数中存在重复项时，相关 routine 应给出与去重后相同的结果。一个合理方向是在实例化开始阶段去除重复参数，并通过 canonical ordering 保持处理顺序稳定。",
+  "submission_requirements": "请先下载并查看题目附件。附件中包含完成本题所需的源码、说明或辅助材料。\n\n请在源码根目录生成 unified diff，并将其保存到 `submission.json` 后上传。不要上传整个附件包，也不要提交无关文件。\n\n`submission.json` 示例：\n\n```json\n{\n  \"challenge_id\": \"CHAL-Q01\",\n  \"diff\": \"diff --git a/path/to/file.py b/path/to/file.py\\n--- a/path/to/file.py\\n+++ b/path/to/file.py\\n@@ -1,3 +1,3 @@\\n ...\"\n}\n```\n\n字段说明：\n\n- `challenge_id`：当前题目编号，必须严格等于 `CHAL-Q01`，否则评测会直接拒绝提交。\n- `diff`：你对附件源码的修改内容，必须是 unified git patch 格式。",
+  "submission_example": {
+    "challenge_id": "CHAL-Q01",
+    "diff": "diff --git a/path/to/file.py b/path/to/file.py\n--- a/path/to/file.py\n+++ b/path/to/file.py\n@@ -1,3 +1,3 @@\n ..."
+  },
+  "display_title": "第 3 题"
+}

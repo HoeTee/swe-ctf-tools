@@ -1,0 +1,55 @@
+﻿# One config file for both local and remote image builds.
+#
+# Local build:
+#   mode: "local"
+#   workdir: "C:/Users/18014/Desktop/ctf"
+#
+# Remote build:
+#   mode: "ssh"
+#   host: "linyang@100.99.32.117"
+#   workdir: "/home/linyang/swe-challenge-system/self-eval-entry"
+remote:
+  mode: "local"
+  # host: "linyang@100.99.32.117"
+  workdir: "C:/Users/18014/Desktop/ctf"
+  # workdir: "/home/linyang/swe-challenge-system/self-eval-entry"
+
+docker_hub:
+  repository: "southernbanker/swebench-challenge"
+  push: true
+  login: false
+  username: "southernbanker"
+  password: ""
+  password_env: "DOCKERHUB_TOKEN"
+
+build:
+  create_missing_challenge_dir: true
+  overwrite_existing_challenge_dir: false
+  sync_entry_template: "always"
+  no_cache: false
+  pull_base_image: false
+
+challenges:
+  - n: 23
+    challenge_id: "CHAL-Q23"
+    dir: "CHAL-Q23"
+    base_image: "swebench/sweb.eval.x86_64.django_1776_django-11283:latest"
+    tag: "chal-q23"
+    hidden_test_patch_file: "../materials/CHAL-Q23/test.patch"
+    metadata:
+      instance_id: "django__django-11283"
+      repo: "django/django"
+      base_commit: "08a4ee06510ae45562c228eefbdcaac84bd38c7a"
+      version: "3.0"
+      test_cmd: "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1 'auth_tests.test_migrations'"
+      timeout_seconds: 280
+      workspace: "/testbed"
+      repo_source: "/testbed"
+
+verify:
+  inspect_image: true
+  verify_metadata_challenge_id: true
+  verify_exposed_port: 8080
+
+output:
+  manifest_file: "build-image-manifest.json"

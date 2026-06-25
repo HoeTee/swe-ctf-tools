@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 题</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="app-shell" aria-labelledby="challenge-title">
+    <section class="workspace-panel">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">农信 AI 代码马拉松 ctf 评测服务</p>
+          <h1 id="challenge-title">第 1 题</h1>
+          <p class="subtitle">上传 <code>submission.json</code> 文件后启动评测。</p>
+        </div>
+        <div class="status-panel" aria-label="当前评测状态">
+          <span class="status-label">当前状态</span>
+          <strong id="status-text">未提交</strong>
+        </div>
+      </header>
+
+      <div class="content-grid">
+        <form id="submit-form" class="submission-panel" aria-describedby="submission-help">
+          <div class="panel-heading">
+            <h2>提交评测</h2>
+            <p id="submission-help">上传 <code>submission.json</code> 文件。</p>
+          </div>
+
+          <label class="file-control" for="submission-file">
+            <span class="file-title">选择 submission.json</span>
+            <span class="file-note" id="file-name">仅支持 JSON 文件</span>
+            <input id="submission-file" name="file" type="file" accept="application/json,.json" required>
+          </label>
+
+          <div class="actions">
+            <button id="submit-button" type="submit">开始评测</button>
+            <button id="clear-button" type="button" class="secondary-button">清空</button>
+          </div>
+        </form>
+
+        <aside class="guide-panel" aria-label="评测说明">
+          <h2>评测说明</h2>
+          <ul>
+            <li>上传文件后会触发后端自动评测流程。</li>
+            <li><strong class="flag-warning">评测通过后会返回 flag，请复制 flag 回到 CTF 平台提交。</strong></li>
+            <li>未通过时可在下方详情中查看失败步骤和日志摘要。</li>
+          </ul>
+        </aside>
+      </div>
+
+      <section id="result" class="result" aria-live="polite">
+        <strong>评测结果</strong>
+        <p id="result-summary">当前状态：未提交</p>
+      </section>
+
+      <section class="details-panel" aria-labelledby="details-title">
+        <h2 id="details-title">详情</h2>
+        <pre id="log" class="log" aria-label="评测日志">暂无详情</pre>
+      </section>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

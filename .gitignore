@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyo
+
+*.egg-info/
+build/
+dist/
+
+.env
+*.log
+
+configs/build-image-manifest*.json
+
+# Organizer-only challenge materials. Keep these local unless the target repo is private.
+materials/**/test.patch
+materials/**/solution-submission.json
