@@ -12,5 +12,6 @@ dist/
 configs/build-image-manifest*.json
 
 # Organizer-only challenge materials. Keep these local unless the target repo is private.
-materials/**/test.patch
+# materials/**/test.patch
 materials/**/solution-submission.json
+.alita

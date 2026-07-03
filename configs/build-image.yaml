@@ -10,16 +10,15 @@
 #   workdir: "/home/linyang/swe-challenge-system/self-eval-entry"
 remote:
   mode: "local"
-  # host: "linyang@100.99.32.117"
-  workdir: "C:/Users/18014/Desktop/ctf"
-  # workdir: "/home/linyang/swe-challenge-system/self-eval-entry"
+  workdir: "./ctf"
 
 docker_hub:
-  repository: "southernbanker/swebench-challenge"
+  registry: "registry.cn-hangzhou.aliyuncs.com"
+  repository: "registry.cn-hangzhou.aliyuncs.com/onlyyounotothers/swe-bench"
   push: true
-  login: false
-  username: "southernbanker"
-  password: ""
+  login: true
+  username: "xxx"
+  password: "xxx"
   password_env: "DOCKERHUB_TOKEN"
 
 build:
@@ -28,23 +27,636 @@ build:
   sync_entry_template: "always"
   no_cache: false
   pull_base_image: false
+  cleanup_after_build: true
 
 challenges:
-  - n: 23
-    challenge_id: "CHAL-Q23"
-    dir: "CHAL-Q23"
-    base_image: "swebench/sweb.eval.x86_64.django_1776_django-11283:latest"
-    tag: "chal-q23"
-    hidden_test_patch_file: "../materials/CHAL-Q23/test.patch"
+  - n: 1
+    challenge_id: CHAL-Q01
+    dir: CHAL-Q01
+    base_image: swebench/sweb.eval.x86_64.astropy_1776_astropy-14182:latest
+    tag: chal-q01
+    hidden_test_patch_file: ../materials/CHAL-Q01/test.patch
     metadata:
-      instance_id: "django__django-11283"
-      repo: "django/django"
-      base_commit: "08a4ee06510ae45562c228eefbdcaac84bd38c7a"
-      version: "3.0"
-      test_cmd: "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1 'auth_tests.test_migrations'"
+      instance_id: astropy__astropy-14182
+      repo: astropy/astropy
+      base_commit: a5917978be39d13cd90b517e1de4e7a539ffaa48
+      version: '5.1'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no astropy/io/ascii/tests/test_rst.py
       timeout_seconds: 280
-      workspace: "/testbed"
-      repo_source: "/testbed"
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 2
+    challenge_id: CHAL-Q02
+    dir: CHAL-Q02
+    base_image: swebench/sweb.eval.x86_64.astropy_1776_astropy-14369:latest
+    tag: chal-q02
+    hidden_test_patch_file: ../materials/CHAL-Q02/test.patch
+    metadata:
+      instance_id: astropy__astropy-14369
+      repo: astropy/astropy
+      base_commit: fa4e8d1cd279acf9b24560813c8652494ccd5922
+      version: '5.1'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no astropy/units/tests/test_format.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 3
+    challenge_id: CHAL-Q03
+    dir: CHAL-Q03
+    base_image: swebench/sweb.eval.x86_64.astropy_1776_astropy-7166:latest
+    tag: chal-q03
+    hidden_test_patch_file: ../materials/CHAL-Q03/test.patch
+    metadata:
+      instance_id: astropy__astropy-7166
+      repo: astropy/astropy
+      base_commit: 26d147868f8a891a6009a25cd6a8576d2e1bd747
+      version: '1.3'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no astropy/utils/tests/test_misc.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 4
+    challenge_id: CHAL-Q04
+    dir: CHAL-Q04
+    base_image: swebench/sweb.eval.x86_64.astropy_1776_astropy-7606:latest
+    tag: chal-q04
+    hidden_test_patch_file: ../materials/CHAL-Q04/test.patch
+    metadata:
+      instance_id: astropy__astropy-7606
+      repo: astropy/astropy
+      base_commit: 3cedd79e6c121910220f8e6df77c54a0b344ea94
+      version: '1.3'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no astropy/units/tests/test_units.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 5
+    challenge_id: CHAL-Q05
+    dir: CHAL-Q05
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-10554:latest
+    tag: chal-q05
+    hidden_test_patch_file: ../materials/CHAL-Q05/test.patch
+    metadata:
+      instance_id: django__django-10554
+      repo: django/django
+      base_commit: 14d026cccb144c6877294ba4cd4e03ebf0842498
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 queries.test_qs_combinators
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 6
+    challenge_id: CHAL-Q06
+    dir: CHAL-Q06
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-10880:latest
+    tag: chal-q06
+    hidden_test_patch_file: ../materials/CHAL-Q06/test.patch
+    metadata:
+      instance_id: django__django-10880
+      repo: django/django
+      base_commit: 838e432e3e5519c5383d12018e6c78f8ec7833c1
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 aggregation.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 7
+    challenge_id: CHAL-Q07
+    dir: CHAL-Q07
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-10914:latest
+    tag: chal-q07
+    hidden_test_patch_file: ../materials/CHAL-Q07/test.patch
+    metadata:
+      instance_id: django__django-10914
+      repo: django/django
+      base_commit: e7fd69d051eaa67cb17f172a39b57253e9cb831a
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 test_utils.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 8
+    challenge_id: CHAL-Q08
+    dir: CHAL-Q08
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-10973:latest
+    tag: chal-q08
+    hidden_test_patch_file: ../materials/CHAL-Q08/test.patch
+    metadata:
+      instance_id: django__django-10973
+      repo: django/django
+      base_commit: ddb293685235fd09e932805771ae97f72e817181
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 dbshell.test_postgresql
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 9
+    challenge_id: CHAL-Q09
+    dir: CHAL-Q09
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-11095:latest
+    tag: chal-q09
+    hidden_test_patch_file: ../materials/CHAL-Q09/test.patch
+    metadata:
+      instance_id: django__django-11095
+      repo: django/django
+      base_commit: 7d49ad76562e8c0597a0eb66046ab423b12888d8
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 generic_inline_admin.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 10
+    challenge_id: CHAL-Q10
+    dir: CHAL-Q10
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-11099:latest
+    tag: chal-q10
+    hidden_test_patch_file: ../materials/CHAL-Q10/test.patch
+    metadata:
+      instance_id: django__django-11099
+      repo: django/django
+      base_commit: d26b2424437dabeeca94d7900b37d2df4410da0c
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 auth_tests.test_validators
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 11
+    challenge_id: CHAL-Q11
+    dir: CHAL-Q11
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-11141:latest
+    tag: chal-q11
+    hidden_test_patch_file: ../materials/CHAL-Q11/test.patch
+    metadata:
+      instance_id: django__django-11141
+      repo: django/django
+      base_commit: 5d9cf79baf07fc4aed7ad1b06990532a65378155
+      version: '3.1'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 migrations.test_loader migrations.test_migrations_namespace_package.0001_initial
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 12
+    challenge_id: CHAL-Q12
+    dir: CHAL-Q12
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-11206:latest
+    tag: chal-q12
+    hidden_test_patch_file: ../materials/CHAL-Q12/test.patch
+    metadata:
+      instance_id: django__django-11206
+      repo: django/django
+      base_commit: 571ab44e8a8936014c22e7eebe4948d9611fd7ce
+      version: '3.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 utils_tests.test_numberformat
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 13
+    challenge_id: CHAL-Q13
+    dir: CHAL-Q13
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-11885:latest
+    tag: chal-q13
+    hidden_test_patch_file: ../materials/CHAL-Q13/test.patch
+    metadata:
+      instance_id: django__django-11885
+      repo: django/django
+      base_commit: 04ac9b45a34440fa447feb6ae934687aacbfc5f4
+      version: '3.1'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 delete.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 14
+    challenge_id: CHAL-Q14
+    dir: CHAL-Q14
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-12273:latest
+    tag: chal-q14
+    hidden_test_patch_file: ../materials/CHAL-Q14/test.patch
+    metadata:
+      instance_id: django__django-12273
+      repo: django/django
+      base_commit: 927c903f3cd25c817c21738328b53991c035b415
+      version: '3.1'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 model_inheritance_regress.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 15
+    challenge_id: CHAL-Q15
+    dir: CHAL-Q15
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-13121:latest
+    tag: chal-q15
+    hidden_test_patch_file: ../materials/CHAL-Q15/test.patch
+    metadata:
+      instance_id: django__django-13121
+      repo: django/django
+      base_commit: ec5aa2161d8015a3fe57dcbbfe14200cd18f0a16
+      version: '3.2'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 backends.base.test_operations expressions.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 16
+    challenge_id: CHAL-Q16
+    dir: CHAL-Q16
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-13212:latest
+    tag: chal-q16
+    hidden_test_patch_file: ../materials/CHAL-Q16/test.patch
+    metadata:
+      instance_id: django__django-13212
+      repo: django/django
+      base_commit: f4e93919e4608cfc50849a1f764fd856e0917401
+      version: '3.2'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 forms_tests.tests.test_validators
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 17
+    challenge_id: CHAL-Q17
+    dir: CHAL-Q17
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-13837:latest
+    tag: chal-q17
+    hidden_test_patch_file: ../materials/CHAL-Q17/test.patch
+    metadata:
+      instance_id: django__django-13837
+      repo: django/django
+      base_commit: 415f50298f97fb17f841a9df38d995ccf347dfcc
+      version: '3.2'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 utils_tests.test_autoreload utils_tests.test_module.__main__
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 18
+    challenge_id: CHAL-Q18
+    dir: CHAL-Q18
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-14011:latest
+    tag: chal-q18
+    hidden_test_patch_file: ../materials/CHAL-Q18/test.patch
+    metadata:
+      instance_id: django__django-14011
+      repo: django/django
+      base_commit: e4430f22c8e3d29ce5d9d0263fba57121938d06d
+      version: '4.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 django.test.testcases servers.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 19
+    challenge_id: CHAL-Q19
+    dir: CHAL-Q19
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-15503:latest
+    tag: chal-q19
+    hidden_test_patch_file: ../materials/CHAL-Q19/test.patch
+    metadata:
+      instance_id: django__django-15503
+      repo: django/django
+      base_commit: 859a87d873ce7152af73ab851653b4e1c3ffea4c
+      version: '4.1'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 model_fields.test_jsonfield
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 20
+    challenge_id: CHAL-Q20
+    dir: CHAL-Q20
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-15957:latest
+    tag: chal-q20
+    hidden_test_patch_file: ../materials/CHAL-Q20/test.patch
+    metadata:
+      instance_id: django__django-15957
+      repo: django/django
+      base_commit: f387d024fc75569d2a4a338bfda76cc2f328f627
+      version: '4.2'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 prefetch_related.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 21
+    challenge_id: CHAL-Q21
+    dir: CHAL-Q21
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-16485:latest
+    tag: chal-q21
+    hidden_test_patch_file: ../materials/CHAL-Q21/test.patch
+    metadata:
+      instance_id: django__django-16485
+      repo: django/django
+      base_commit: 39f83765e12b0e5d260b7939fc3fe281d879b279
+      version: '5.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 template_tests.filter_tests.test_floatformat
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 22
+    challenge_id: CHAL-Q22
+    dir: CHAL-Q22
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-16560:latest
+    tag: chal-q22
+    hidden_test_patch_file: ../materials/CHAL-Q22/test.patch
+    metadata:
+      instance_id: django__django-16560
+      repo: django/django
+      base_commit: 51c9bb7cd16081133af4f0ab6d06572660309730
+      version: '5.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 constraints.tests postgres_tests.test_constraints
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 23
+    challenge_id: CHAL-Q23
+    dir: CHAL-Q23
+    base_image: swebench/sweb.eval.x86_64.django_1776_django-16901:latest
+    tag: chal-q23
+    hidden_test_patch_file: ../materials/CHAL-Q23/test.patch
+    metadata:
+      instance_id: django__django-16901
+      repo: django/django
+      base_commit: ee36e101e8f8c0acde4bb148b738ab7034e902a0
+      version: '5.0'
+      test_cmd: ./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel
+        1 xor_lookups.tests
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 24
+    challenge_id: CHAL-Q24
+    dir: CHAL-Q24
+    base_image: swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24627:latest
+    tag: chal-q24
+    hidden_test_patch_file: ../materials/CHAL-Q24/test.patch
+    metadata:
+      instance_id: matplotlib__matplotlib-24627
+      repo: matplotlib/matplotlib
+      base_commit: 9d22ab09d52d279b125d8770967569de070913b2
+      version: '3.6'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no lib/matplotlib/tests/test_axes.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 25
+    challenge_id: CHAL-Q25
+    dir: CHAL-Q25
+    base_image: swebench/sweb.eval.x86_64.pallets_1776_flask-5014:latest
+    tag: chal-q25
+    hidden_test_patch_file: ../materials/CHAL-Q25/test.patch
+    metadata:
+      instance_id: pallets__flask-5014
+      repo: pallets/flask
+      base_commit: 7ee9ceb71e868944a46e1ff00b506772a53a4f1d
+      version: '2.3'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider tests/test_blueprints.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 26
+    challenge_id: CHAL-Q26
+    dir: CHAL-Q26
+    base_image: swebench/sweb.eval.x86_64.pydata_1776_xarray-4356:latest
+    tag: chal-q26
+    hidden_test_patch_file: ../materials/CHAL-Q26/test.patch
+    metadata:
+      instance_id: pydata__xarray-4356
+      repo: pydata/xarray
+      base_commit: e05fddea852d08fc0845f954b79deb9e9f9ff883
+      version: '0.12'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no xarray/tests/test_duck_array_ops.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 27
+    challenge_id: CHAL-Q27
+    dir: CHAL-Q27
+    base_image: swebench/sweb.eval.x86_64.pydata_1776_xarray-6599:latest
+    tag: chal-q27
+    hidden_test_patch_file: ../materials/CHAL-Q27/test.patch
+    metadata:
+      instance_id: pydata__xarray-6599
+      repo: pydata/xarray
+      base_commit: 6bb2b855498b5c68d7cca8cceb710365d58e6048
+      version: '2022.03'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no xarray/tests/test_computation.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 28
+    challenge_id: CHAL-Q28
+    dir: CHAL-Q28
+    base_image: swebench/sweb.eval.x86_64.pydata_1776_xarray-6992:latest
+    tag: chal-q28
+    hidden_test_patch_file: ../materials/CHAL-Q28/test.patch
+    metadata:
+      instance_id: pydata__xarray-6992
+      repo: pydata/xarray
+      base_commit: 45c0a114e2b7b27b83c9618bc05b36afac82183c
+      version: '2022.06'
+      test_cmd: pytest -rA -vv -o console_output_style=classic --tb=no xarray/tests/test_dataarray.py
+        xarray/tests/test_dataset.py xarray/tests/test_groupby.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 29
+    challenge_id: CHAL-Q29
+    dir: CHAL-Q29
+    base_image: swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4551:latest
+    tag: chal-q29
+    hidden_test_patch_file: ../materials/CHAL-Q29/test.patch
+    metadata:
+      instance_id: pylint-dev__pylint-4551
+      repo: pylint-dev/pylint
+      base_commit: 99589b08de8c5a2c6cc61e13a37420a868c80599
+      version: '2.9'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider tests/unittest_pyreverse_writer.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 30
+    challenge_id: CHAL-Q30
+    dir: CHAL-Q30
+    base_image: swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7982:latest
+    tag: chal-q30
+    hidden_test_patch_file: ../materials/CHAL-Q30/test.patch
+    metadata:
+      instance_id: pytest-dev__pytest-7982
+      repo: pytest-dev/pytest
+      base_commit: a7e38c5c61928033a2dc1915cbee8caa8544a4d0
+      version: '6.2'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider testing/test_collection.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 31
+    challenge_id: CHAL-Q31
+    dir: CHAL-Q31
+    base_image: swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12682:latest
+    tag: chal-q31
+    hidden_test_patch_file: ../materials/CHAL-Q31/test.patch
+    metadata:
+      instance_id: scikit-learn__scikit-learn-12682
+      repo: scikit-learn/scikit-learn
+      base_commit: d360ffa7c5896a91ae498b3fb9cf464464ce8f34
+      version: '0.22'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider sklearn/decomposition/tests/test_dict_learning.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 32
+    challenge_id: CHAL-Q32
+    dir: CHAL-Q32
+    base_image: swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13496:latest
+    tag: chal-q32
+    hidden_test_patch_file: ../materials/CHAL-Q32/test.patch
+    metadata:
+      instance_id: scikit-learn__scikit-learn-13496
+      repo: scikit-learn/scikit-learn
+      base_commit: 3aefc834dce72e850bff48689bea3c7dff5f3fad
+      version: '0.21'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider sklearn/ensemble/tests/test_iforest.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 33
+    challenge_id: CHAL-Q33
+    dir: CHAL-Q33
+    base_image: swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25102:latest
+    tag: chal-q33
+    hidden_test_patch_file: ../materials/CHAL-Q33/test.patch
+    metadata:
+      instance_id: scikit-learn__scikit-learn-25102
+      repo: scikit-learn/scikit-learn
+      base_commit: f9a1cf072da9d7375d6c2163f68a6038b13b310f
+      version: '1.3'
+      test_cmd: pytest --no-header -rA --tb=no -p no:cacheprovider sklearn/feature_selection/tests/test_base.py
+        sklearn/feature_selection/tests/test_feature_select.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 34
+    challenge_id: CHAL-Q34
+    dir: CHAL-Q34
+    base_image: swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7590:latest
+    tag: chal-q34
+    hidden_test_patch_file: ../materials/CHAL-Q34/test.patch
+    metadata:
+      instance_id: sphinx-doc__sphinx-7590
+      repo: sphinx-doc/sphinx
+      base_commit: 2e506c5ab457cba743bb47eb5b8c8eb9dd51d23d
+      version: '3.1'
+      test_cmd: tox --current-env -epy39 -v -- tests/test_domain_cpp.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 35
+    challenge_id: CHAL-Q35
+    dir: CHAL-Q35
+    base_image: swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7748:latest
+    tag: chal-q35
+    hidden_test_patch_file: ../materials/CHAL-Q35/test.patch
+    metadata:
+      instance_id: sphinx-doc__sphinx-7748
+      repo: sphinx-doc/sphinx
+      base_commit: 9988d5ce267bf0df4791770b469431b1fb00dcdd
+      version: '3.1'
+      test_cmd: tox --current-env -epy39 -v -- tests/roots/test-ext-autodoc/target/docstring_signature.py
+        tests/test_ext_autodoc_configs.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 36
+    challenge_id: CHAL-Q36
+    dir: CHAL-Q36
+    base_image: swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9258:latest
+    tag: chal-q36
+    hidden_test_patch_file: ../materials/CHAL-Q36/test.patch
+    metadata:
+      instance_id: sphinx-doc__sphinx-9258
+      repo: sphinx-doc/sphinx
+      base_commit: 06107f838c28ab6ca6bfc2cc208e15997fcb2146
+      version: '4.1'
+      test_cmd: tox --current-env -epy39 -v -- tests/test_domain_py.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 37
+    challenge_id: CHAL-Q37
+    dir: CHAL-Q37
+    base_image: swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9461:latest
+    tag: chal-q37
+    hidden_test_patch_file: ../materials/CHAL-Q37/test.patch
+    metadata:
+      instance_id: sphinx-doc__sphinx-9461
+      repo: sphinx-doc/sphinx
+      base_commit: 939c7bb7ff7c53a4d27df067cea637540f0e1dad
+      version: '4.2'
+      test_cmd: tox --current-env -epy39 -v -- tests/roots/test-ext-autodoc/target/properties.py
+        tests/test_domain_py.py tests/test_ext_autodoc_autoclass.py tests/test_ext_autodoc_autoproperty.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 38
+    challenge_id: CHAL-Q38
+    dir: CHAL-Q38
+    base_image: swebench/sweb.eval.x86_64.sympy_1776_sympy-12481:latest
+    tag: chal-q38
+    hidden_test_patch_file: ../materials/CHAL-Q38/test.patch
+    metadata:
+      instance_id: sympy__sympy-12481
+      repo: sympy/sympy
+      base_commit: c807dfe7569692cad24f02a08477b70c1679a4dd
+      version: '1.0'
+      test_cmd: PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test
+        -C --verbose sympy/combinatorics/tests/test_permutations.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 39
+    challenge_id: CHAL-Q39
+    dir: CHAL-Q39
+    base_image: swebench/sweb.eval.x86_64.sympy_1776_sympy-20438:latest
+    tag: chal-q39
+    hidden_test_patch_file: ../materials/CHAL-Q39/test.patch
+    metadata:
+      instance_id: sympy__sympy-20438
+      repo: sympy/sympy
+      base_commit: 33b47e4bd60e2302e42616141e76285038b724d6
+      version: '1.8'
+      test_cmd: PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test
+        -C --verbose sympy/sets/tests/test_sets.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+  - n: 40
+    challenge_id: CHAL-Q40
+    dir: CHAL-Q40
+    base_image: swebench/sweb.eval.x86_64.sympy_1776_sympy-24213:latest
+    tag: chal-q40
+    hidden_test_patch_file: ../materials/CHAL-Q40/test.patch
+    metadata:
+      instance_id: sympy__sympy-24213
+      repo: sympy/sympy
+      base_commit: e8c22f6eac7314be8d92590bfff92ced79ee03e2
+      version: '1.12'
+      test_cmd: PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test
+        -C --verbose sympy/physics/units/tests/test_quantities.py
+      timeout_seconds: 280
+      workspace: /testbed
+      repo_source: /testbed
+
 
 verify:
   inspect_image: true
